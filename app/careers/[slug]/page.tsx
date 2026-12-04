@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ExternalLink } from 'lucide-react';
-import catalog from '../../../lib/catalog.json';
 import { getCatalog } from '../../../lib/catalog';
 import { PublicHeader } from '../../public-header';
 
-export function generateStaticParams() { return catalog.careers.map(career => ({ slug: career.id })); }
+export const dynamic = 'force-dynamic';
+
 export default async function Career({ params }: { params: Promise<{ slug: string }> }) {
   const [{ slug }, data] = await Promise.all([params, getCatalog()]);
   const role = data.careers.find(item => item.id === slug);
