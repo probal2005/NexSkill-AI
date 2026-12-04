@@ -2,9 +2,9 @@
 
 | Area | State |
 | --- | --- |
-| Workspace, profile and career directory | Browser workflow implemented. Profile covers name, headline and summary. |
-| Supabase Auth and workspace persistence | Email registration, confirmation, login, sign-out, route handlers and RLS migration implemented. Hosted Supabase configuration and end-to-end auth remain pending. |
-| NexCareer | Four code-defined career paths, multi-selection, primary path and roadmap. Database-backed catalog administration, career versions and archiving remain pending. |
+| Workspace, profile and career directory | Browser workflow implemented. Profile covers name, headline and summary. Account holders can publish and revoke an unlisted snapshot of approved fields. |
+| Supabase Auth and workspace persistence | Email registration, confirmation, password recovery, login, sign-out and private workspace persistence passed a two-account integration check on an isolated GoTrue, PostgreSQL and PostgREST stack. Hosted email delivery and callback configuration still require an end-to-end check. |
+| NexCareer | Four database-backed career paths, multi-selection, primary path and roadmap. Operators can edit the active catalog in Supabase. Career versions, archiving and a dedicated admin UI remain pending. |
 | NexLearn, NexSkill DNA | Curated first-party guides, private study notes, bookmarks, self-tracked learning, weighted progress and cross-career matching. AI mentor, resource revalidation, translations, and verified skill all remain pending. |
 | NexResume and NexPortfolio | Career-focused profile drafts, text download and browser print-to-PDF. Versioning, server-generated PDF, DOCX, sharing and public portfolio remain pending. |
 | NexPractice | Three formative quizzes with deterministic feedback and saved best scores. Monaco and isolated code execution remain pending. |

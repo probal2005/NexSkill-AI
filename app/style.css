@@ -143,3 +143,4 @@ tbody tr:last-child > * { border-bottom:0; }
   .shell:has(.resume-card) :is(.sidebar,.topbar,.page-heading,.notice,.activity-select,.resume-actions) { display:none; }
   .shell:has(.resume-card) :is(.dashboard,.resume-card) { border:0; padding:0; background:#fff; }
 }
+.profile-bio { white-space:pre-wrap; overflow-wrap:anywhere; }

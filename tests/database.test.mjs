@@ -17,15 +17,30 @@ test('workspace migration limits rows to their owner and grants no anonymous acc
       await db.exec(await readFile(new URL(file, directory), 'utf8'));
     }
     await db.exec('set role anon');
+    assert.equal((await db.query("select id from public.career_catalog where id = 'active'")).rows.length, 1);
+    await assert.rejects(db.query('select * from public.shared_profiles'), /permission denied/);
     await assert.rejects(db.query('select * from public.workspaces'), /permission denied/);
     await db.exec("set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001'");
     const state = { profile: {}, careers: [], primary: null, learned: [] };
     await db.query("insert into public.workspaces (user_id,state) values ('00000000-0000-0000-0000-000000000001', $1)", [state]);
     assert.equal((await db.query('select * from public.workspaces')).rows.length, 1);
+    await assert.rejects(db.query("update public.career_catalog set catalog = '{}'::jsonb"), /permission denied/);
+    const shared = await db.query("insert into public.shared_profiles (user_id,name,headline) values ('00000000-0000-0000-0000-000000000001','Test Profile','Developer') returning share_id");
+    const id = shared.rows[0].share_id;
     await assert.rejects(db.query("update public.workspaces set user_id = '00000000-0000-0000-0000-000000000002'"), /row-level security/);
     await db.exec("set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002'");
     assert.equal((await db.query('select * from public.workspaces')).rows.length, 0);
     await assert.rejects(db.query("insert into public.workspaces (user_id,state) values ('00000000-0000-0000-0000-000000000001', $1)", [state]), /row-level security/);
+    assert.equal((await db.query('select * from public.shared_profiles')).rows.length, 0);
+    const deniedDelete = await db.query('delete from public.shared_profiles where share_id = $1 returning share_id', [id]);
+    assert.equal(deniedDelete.rows.length, 0);
+    await db.exec('set role anon');
+    const projection = await db.query('select * from public.lookup_shared_profile($1)', [id]);
+    assert.deepEqual(projection.rows, [{ name: 'Test Profile', headline: 'Developer', bio: '' }]);
+    await db.exec("set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001'");
+    await db.query('delete from public.shared_profiles where share_id = $1', [id]);
+    await db.exec('set role anon');
+    assert.equal((await db.query('select * from public.lookup_shared_profile($1)', [id])).rows.length, 0);
   } finally {
     await db.close();
   }

@@ -7,3 +7,7 @@ Added the professional workspace, career catalog and roadmaps, learning progress
 ## Learning and project release
 
 Added career-based learning missions, three formative quizzes, four project briefs with milestone and evidence tracking, private job application tracking, and career-focused resume export with browser print-to-PDF.
+
+## Accounts and career profiles
+
+Added password recovery, account workspace session restoration, opt-in profile sharing with revocation, and an operator-editable database catalog. Verified account confirmation, recovery, isolation, and profile privacy using two disposable accounts and a local mail inbox.

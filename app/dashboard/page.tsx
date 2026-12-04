@@ -1,7 +1,11 @@
-import catalog from '../../lib/catalog.json';
-import { configured } from '../../lib/supabase';
+import { getCatalog } from '../../lib/catalog';
+import { configured, supabase } from '../../lib/supabase';
 import Workspace from './workspace';
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ storage?: string }> }) {
-  return <Workspace catalog={catalog} cloudEnabled={configured()} account={(await searchParams).storage === 'account' && configured()} />;
+  const { storage } = await searchParams;
+  const client = storage !== 'browser' && storage !== 'account' ? await supabase(true) : null;
+  const [catalog, claims] = await Promise.all([getCatalog(), client?.auth.getClaims()]);
+  const account = configured() && (storage === 'account' || Boolean(claims?.data?.claims?.sub));
+  return <Workspace key={account ? 'account' : 'browser'} catalog={catalog} cloudEnabled={configured()} account={account} />;
 }
