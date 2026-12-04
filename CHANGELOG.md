@@ -3,3 +3,7 @@
 ## Foundation release
 
 Added the professional workspace, career catalog and roadmaps, learning progress, skill matrix, text resume export, and optional Supabase account storage. Added a migration, production build settings, and automated checks.
+
+## Learning and project release
+
+Added career-based learning missions, three formative quizzes, four project briefs with milestone and evidence tracking, private job application tracking, and career-focused resume export with browser print-to-PDF.

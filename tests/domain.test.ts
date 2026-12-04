@@ -31,3 +31,14 @@ test('pre-notebook workspaces still load and invalid notes are rejected', () => 
   assert.deepEqual(workspaceSchema.parse({ profile: emptyWorkspace.profile, careers: [], primary: null, learned: [] }).notes, {});
   assert.equal(workspaceSchema.safeParse({ ...emptyWorkspace, notes: { javascript: { text: 'a'.repeat(401), bookmarked: false } } }).success, false);
 });
+
+test('validates activity records and restricts evidence to HTTPS URLs without credentials', () => {
+  const parsed = workspaceSchema.parse(emptyWorkspace);
+  assert.deepEqual(parsed.practice, {});
+  assert.deepEqual(parsed.projects, {});
+  assert.deepEqual(parsed.applications, []);
+  for (const url of ['javascript:alert(1)', 'https://user:pass@example.com', 'http://example.com', 'not a URL']) {
+    assert.equal(workspaceSchema.safeParse({ ...parsed, projects: { demo: { milestones: [0], url } } }).success, false);
+  }
+  assert.equal(workspaceSchema.safeParse({ ...parsed, projects: { demo: { milestones: [1, 1], url: '' } } }).success, false);
+});

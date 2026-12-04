@@ -50,3 +50,63 @@ test('saves private study notes and bookmarks across reloads', async ({ page }) 
   await page.getByRole('combobox', { name: 'Skill', exact: true }).selectOption('javascript');
   await expect(page.getByLabel('Study note')).toHaveValue('Review async functions.');
 });
+
+test('scores practice and preserves the best result without issuing a credential', async ({ page }) => {
+  await page.goto('/dashboard');
+  await page.getByRole('button', { name: 'Practice quizzes' }).click();
+  await page.getByRole('radio', { name: 'map()', exact: true }).check();
+  await page.getByRole('radio', { name: 'A Promise', exact: true }).check();
+  await page.getByRole('radio', { name: '===', exact: true }).check();
+  await page.getByRole('button', { name: 'Check answers' }).click();
+  await expect(page.getByText('Score: 3 / 3', { exact: true })).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Practice quizzes' }).click();
+  await expect(page.getByText('Best saved score: 3 / 3')).toBeVisible();
+  await page.getByRole('button', { name: 'Credentials' }).click();
+  await expect(page.getByText('No credentials issued')).toBeVisible();
+});
+
+test('tracks project milestones and evidence across reloads', async ({ page }) => {
+  await page.goto('/dashboard');
+  await page.getByRole('button', { name: 'Project lab' }).click();
+  await page.getByRole('checkbox', { name: 'Mark define the data model complete' }).check();
+  await page.getByLabel('Evidence URL').fill('https://example.com/reading-log');
+  await page.getByRole('button', { name: 'Save evidence link' }).click();
+  await expect(page.getByRole('link', { name: 'Open saved evidence' })).toHaveAttribute('href', 'https://example.com/reading-log');
+  await page.reload();
+  await page.getByRole('button', { name: 'Project lab' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Mark define the data model complete' })).toBeChecked();
+  await expect(page.getByLabel('Evidence URL')).toHaveValue('https://example.com/reading-log');
+});
+
+test('adds, updates, and removes an application', async ({ page }) => {
+  await page.goto('/dashboard');
+  await page.getByRole('button', { name: 'Application tracker' }).click();
+  await page.getByLabel('Role', { exact: true }).fill('Frontend developer');
+  await page.getByLabel('Organization').fill('Example company');
+  await page.getByRole('button', { name: 'Add application' }).click();
+  await page.getByRole('button', { name: 'Edit Frontend developer' }).click();
+  await page.getByRole('combobox', { name: 'Application status' }).selectOption('Interviewing');
+  await page.getByRole('button', { name: 'Save application' }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Application tracker' }).click();
+  await expect(page.getByText('Example company · Interviewing')).toBeVisible();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Remove Frontend developer' }).click();
+  await expect(page.getByText('Example company · Interviewing')).toHaveCount(0);
+});
+
+test('missions deduplicate shared skills and update learning progress', async ({ page }) => {
+  await page.goto('/dashboard');
+  await page.getByRole('button', { name: 'Career paths', exact: true }).click();
+  for (const name of ['Full Stack Developer', 'Frontend Developer']) {
+    await page.getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) }).getByRole('button', { name: 'Add path' }).click();
+  }
+  await page.getByRole('button', { name: 'Learning missions' }).click();
+  const complete = page.getByRole('button', { name: 'Complete Git & version control' });
+  await expect(complete).toHaveCount(1);
+  await complete.click();
+  await expect(complete).toHaveCount(0);
+  await page.getByRole('button', { name: 'Learning roadmap' }).click();
+  await expect(page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Git & version control' }) }).getByRole('checkbox')).toBeChecked();
+});

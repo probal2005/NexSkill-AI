@@ -129,3 +129,17 @@ tbody tr:last-child > * { border-bottom:0; }
 .form-stack .notebook-bookmark { display:flex; align-items:center; }
 .notebook-bookmark input { width:auto; accent-color:#2563eb; }
 .notebook-empty { padding:12px 2px; color:var(--muted); }
+.activity-select { display:grid; gap:8px; max-width:340px; margin-bottom:16px; font-weight:650; }
+.activity-stack { display:grid; gap:14px; max-width:760px; margin-top:14px; }
+.activity-stack > button { justify-self:start; }
+.activity-card { max-width:760px; min-width:0; padding:18px; overflow-wrap:anywhere; }
+.activity-card legend { font-weight:700; padding:0 6px; }
+.activity-card p,.activity-card .meter,.activity-card .actions { margin-top:8px; }
+.activity-card p,.activity-summary { color:var(--muted); }
+.choice { display:flex; align-items:center; gap:8px; min-height:35px; }
+.choice input { accent-color:#2563eb; }
+@media print {
+  .shell:has(.resume-card) { display:block; color:#111; background:#fff; }
+  .shell:has(.resume-card) :is(.sidebar,.topbar,.page-heading,.notice,.activity-select,.resume-actions) { display:none; }
+  .shell:has(.resume-card) :is(.dashboard,.resume-card) { border:0; padding:0; background:#fff; }
+}
