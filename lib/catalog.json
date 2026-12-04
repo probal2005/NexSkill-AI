@@ -1,0 +1,18 @@
+{
+  "skills": {
+    "git": {"name":"Git & version control","description":"Track changes and collaborate through branches, commits, and pull requests.","provider":"Git","url":"https://git-scm.com/docs/gittutorial"},
+    "javascript": {"name":"JavaScript","description":"Build interactive applications using functions, arrays, and asynchronous browser APIs.","provider":"MDN","url":"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"},
+    "react": {"name":"React","description":"Build accessible interfaces using reusable components and state.","provider":"React","url":"https://react.dev/learn"},
+    "sql": {"name":"SQL","description":"Query relational data with joins, aggregates, and filters.","provider":"PostgreSQL","url":"https://www.postgresql.org/docs/current/tutorial-sql.html"},
+    "python": {"name":"Python","description":"Write readable Python and model problems with standard collections.","provider":"Python Software Foundation","url":"https://docs.python.org/3/tutorial/"},
+    "pandas": {"name":"Data analysis","description":"Clean, join, and summarize tabular datasets using pandas.","provider":"pandas","url":"https://pandas.pydata.org/docs/getting_started/intro_tutorials/"},
+    "ml": {"name":"Machine learning","description":"Train and evaluate models using held-out data and meaningful metrics.","provider":"scikit-learn","url":"https://scikit-learn.org/stable/getting_started.html"},
+    "html": {"name":"HTML & CSS","description":"Build responsive pages with semantic HTML and modern CSS.","provider":"MDN","url":"https://developer.mozilla.org/en-US/docs/Learn_web_development"}
+  },
+  "careers": [
+    {"id":"full-stack-developer","name":"Full Stack Developer","category":"Software engineering","color":"blue","description":"Build complete web applications from the interface to the database.","skills":[{"id":"git","weight":1},{"id":"javascript","weight":3},{"id":"react","weight":3},{"id":"sql","weight":3}]},
+    {"id":"ai-ml-engineer","name":"AI / ML Engineer","category":"Artificial intelligence","color":"violet","description":"Develop, evaluate, and improve machine learning systems.","skills":[{"id":"git","weight":1},{"id":"python","weight":3},{"id":"pandas","weight":2},{"id":"ml","weight":4}]},
+    {"id":"data-scientist","name":"Data Scientist","category":"Data and analytics","color":"green","description":"Turn raw datasets into analyses and predictive models.","skills":[{"id":"python","weight":2},{"id":"sql","weight":3},{"id":"pandas","weight":3},{"id":"ml","weight":2}]},
+    {"id":"frontend-developer","name":"Frontend Developer","category":"Software engineering","color":"blue","description":"Create responsive, accessible interfaces for modern web products.","skills":[{"id":"git","weight":1},{"id":"html","weight":3},{"id":"javascript","weight":3},{"id":"react","weight":3}]}
+  ]
+}
