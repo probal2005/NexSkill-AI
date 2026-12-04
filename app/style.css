@@ -126,3 +126,6 @@ tbody tr:last-child > * { border-bottom:0; }
  .stats { gap:8px; } .stat { padding:10px; gap:6px; flex-direction:column; align-items:flex-start; } .stat .tile-icon { width:30px; height:30px; } .stat div span { font-size:11px; } .stat strong { font-size:21px; }
  .roadmap-card { grid-template-columns:auto minmax(0,1fr); } .roadmap-card .check { grid-column:2; } .roadmap-controls { grid-template-columns:1fr; }
 }
+.form-stack .notebook-bookmark { display:flex; align-items:center; }
+.notebook-bookmark input { width:auto; accent-color:#2563eb; }
+.notebook-empty { padding:12px 2px; color:var(--muted); }

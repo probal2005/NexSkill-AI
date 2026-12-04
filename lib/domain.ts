@@ -5,10 +5,15 @@ export const profileSchema = z.object({
   headline: z.string().trim().max(120),
   bio: z.string().trim().max(1200),
 });
+const skillId = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);
+const learningNote = z.object({ text: z.string().trim().max(400), bookmarked: z.boolean() }).strict();
+const learningNotes = z.record(skillId, learningNote).refine(notes => Object.keys(notes).length <= 20);
+
 export const workspaceSchema = z.object({
   profile: profileSchema,
   careers: z.array(z.string().regex(/^[a-z][a-z0-9-]{0,63}$/)).max(20).refine(ids => new Set(ids).size === ids.length),
   primary: z.string().nullable(),
+  notes: learningNotes.default({}),
   learned: z.array(z.string().regex(/^[a-z][a-z0-9-]{0,63}$/)).max(100).refine(ids => new Set(ids).size === ids.length),
 }).strict().refine(value => value.careers.length === 0 ? value.primary === null : !!value.primary && value.careers.includes(value.primary));
 export type Workspace = z.infer<typeof workspaceSchema>;
@@ -16,7 +21,7 @@ export type Skill = { name: string; description: string; provider: string; url: 
 export type Career = { id: string; name: string; category: string; description: string; color: string; skills: { id: string; weight: number }[] };
 export type Catalog = { careers: Career[]; skills: Record<string, Skill> };
 
-export const emptyWorkspace: Workspace = { profile: { name: '', headline: '', bio: '' }, careers: [], primary: null, learned: [] };
+export const emptyWorkspace: Workspace = { profile: { name: '', headline: '', bio: '' }, careers: [], primary: null, learned: [], notes: {} };
 
 export function progress(requirements: Career['skills'], learned: string[]) {
   const completed = new Set(learned);

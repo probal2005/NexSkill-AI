@@ -35,3 +35,18 @@ test('mobile navigation, directory, and disabled credential feature', async ({ p
   await page.getByRole('link', { name: /Full Stack Developer/ }).click();
   await expect(page.getByRole('heading', { name: 'Learning roadmap' })).toBeVisible();
 });
+
+test('saves private study notes and bookmarks across reloads', async ({ page }) => {
+  await page.goto('/dashboard');
+  await page.getByRole('button', { name: 'Learning notebook' }).click();
+  await page.getByRole('combobox', { name: 'Skill', exact: true }).selectOption('javascript');
+  await page.getByLabel('Study note').fill('Review async functions.');
+  await page.getByLabel('Bookmark this guide').check();
+  await page.getByRole('button', { name: 'Save note' }).click();
+  await expect(page.getByRole('status')).toContainText('Saved');
+  await page.reload();
+  await page.getByRole('button', { name: 'Learning notebook' }).click();
+  await expect(page.getByRole('link', { name: 'JavaScript' })).toHaveAttribute('href', /developer.mozilla.org/);
+  await page.getByRole('combobox', { name: 'Skill', exact: true }).selectOption('javascript');
+  await expect(page.getByLabel('Study note')).toHaveValue('Review async functions.');
+});

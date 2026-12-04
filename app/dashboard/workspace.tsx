@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, Circle, Code2, Compass, FileText, GraduationCap, Layers3, LayoutGrid, Menu, Moon, Plus, Search, ShieldCheck, Sparkles, Star, Sun, UserRound } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BookOpen, Check, ChevronRight, Circle, Code2, Compass, FileText, GraduationCap, Layers3, LayoutGrid, Menu, Moon, Plus, Search, ShieldCheck, Sparkles, Star, Sun, UserRound } from 'lucide-react';
 import { Brand } from '../public-header';
 import { signOut } from '../login/actions';
 import { emptyWorkspace, profileSchema, progress, resumeText, toggleCareer, workspaceSchema } from '../../lib/domain';
@@ -12,6 +12,7 @@ const views = [
   { id: 'overview', label: 'Overview', icon: LayoutGrid },
   { id: 'careers', label: 'Career paths', icon: Compass },
   { id: 'learning', label: 'Learning roadmap', icon: BookOpen },
+  { id: 'notebook', label: 'Learning notebook', icon: Bookmark },
   { id: 'skills', label: 'Skill DNA', icon: Layers3 },
   { id: 'profile', label: 'Professional profile', icon: UserRound },
   { id: 'resume', label: 'Resume', icon: FileText },
@@ -102,6 +103,13 @@ export default function Workspace({ catalog, account, cloudEnabled }: { catalog:
       setSavePending(false);
     }
   }
+  function saveNote(id: string, text: string, bookmarked: boolean) {
+    const notes = { ...state.notes };
+    if (text.trim() || bookmarked) notes[id] = { text: text.trim(), bookmarked };
+    else delete notes[id];
+    void save({ ...state, notes });
+  }
+
   function move(next: View, id = '') {
     setQuery('');
     setSelected(id);
@@ -118,14 +126,17 @@ export default function Workspace({ catalog, account, cloudEnabled }: { catalog:
   const disabled = !ready || savePending;
   const heading = views.find(item => item.id === view)?.label;
   const resume = resumeText(state, catalog);
+  const notebookSkill = selected || Object.keys(catalog.skills)[0];
+  const currentNote = state.notes[notebookSkill];
+  const bookmarkedGuides = Object.entries(catalog.skills).filter(([id]) => state.notes[id]?.bookmarked);
   return <div className="shell" data-theme={theme}>
     <aside className={mobile ? 'sidebar open' : 'sidebar'}>
       <Brand />
       <nav aria-label="Workspace navigation">
         <p className="nav-caption">Workspace</p>
-        {views.slice(0, 4).map(({ id, label, icon: Icon }) => <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => move(id)}><Icon size={18} />{label}</button>)}
+        {views.slice(0, 5).map(({ id, label, icon: Icon }) => <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => move(id)}><Icon size={18} />{label}</button>)}
         <p className="nav-caption">Professional identity</p>
-        {views.slice(4).map(({ id, label, icon: Icon }) => <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => move(id)}><Icon size={18} />{label}</button>)}
+        {views.slice(5).map(({ id, label, icon: Icon }) => <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => move(id)}><Icon size={18} />{label}</button>)}
       </nav>
       <div className="side-footer"><div className="identity"><span className="avatar"><UserRound size={17} /></span><span><strong>{state.profile.name || 'Your workspace'}</strong><small>{account ? 'Account storage' : 'Stored in this browser'}</small></span></div>{account ? <form action={signOut}><button className="text-button">Sign out</button></form> : cloudEnabled && <Link href="/login">Sign in</Link>}</div>
     </aside>
@@ -160,6 +171,11 @@ export default function Workspace({ catalog, account, cloudEnabled }: { catalog:
           const done = state.learned.includes(id);
           return <li className="card roadmap-card" key={id}><span className={done ? 'tile-icon green' : 'tile-icon blue'}>{done ? <Check size={19} /> : <Circle size={18} />}</span><div><h3>{skill.name}</h3><p>{skill.description}</p><a href={skill.url} target="_blank" rel="noreferrer">{skill.provider} guide <ArrowUpRight size={14} /></a></div><label className="check"><input type="checkbox" checked={done} disabled={disabled} onChange={() => void save({ ...state, learned: done ? state.learned.filter(item => item !== id) : [...state.learned, id] })} />Completed</label></li>;
         })}</ol></>}
+        {view === 'notebook' && <><div className="page-heading"><h1>Learning notebook</h1><p>Keep a private study note and bookmark the guide for any skill.</p></div><div className="roadmap-controls"><label htmlFor="notebook-skill">Skill<select id="notebook-skill" value={notebookSkill} onChange={event => setSelected(event.target.value)}>{Object.entries(catalog.skills).map(([id, skill]) => <option key={id} value={id}>{skill.name}</option>)}</select></label></div>{ready && <form className="card form-stack" key={notebookSkill} onSubmit={event => {
+            event.preventDefault();
+            const fields = new FormData(event.currentTarget);
+            saveNote(notebookSkill, String(fields.get('note') ?? ''), fields.has('bookmark'));
+          }}><label>Study note<textarea name="note" maxLength={400} rows={5} defaultValue={currentNote?.text ?? ''} /></label><label className="notebook-bookmark"><input type="checkbox" name="bookmark" defaultChecked={currentNote?.bookmarked ?? false} /> Bookmark this guide</label><button className="button primary" disabled={disabled}>Save note</button></form>}<div className="section-title"><h2>Bookmarked guides</h2></div><div className="card row-list">{bookmarkedGuides.map(([id, skill]) => <a className="career-row" key={id} href={skill.url} target="_blank" rel="noreferrer"><Bookmark size={17} /><strong>{skill.name}</strong><ArrowUpRight size={16} /></a>)}{bookmarkedGuides.length === 0 && <p className="notebook-empty">No guides bookmarked yet.</p>}</div></>}
         {view === 'skills' && <><div className="page-heading"><h1>Skill DNA</h1><p>See how the same learning milestone applies to multiple careers.</p></div><div className="card table-wrap"><table><thead><tr><th>Skill</th><th>Learning status</th><th>Selected paths</th></tr></thead><tbody>{Object.entries(catalog.skills).map(([id, skill]) => <tr key={id}><th scope="row">{skill.name}</th><td>{state.learned.includes(id) ? 'Completed · self-tracked' : 'To learn'}</td><td>{chosen.filter(career => career.skills.some(item => item.id === id)).map(career => career.name).join(', ') || '—'}</td></tr>)}</tbody></table></div></>}
         {view === 'profile' && <><div className="page-heading"><h1>Professional profile</h1><p>Save the details you want to use in your resume.</p></div>{ready && <form className="card form-stack" onSubmit={event => {
           event.preventDefault();

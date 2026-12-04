@@ -1,5 +1,5 @@
 # Database schema
 
-The foundation migration creates `public.workspaces`. Its primary key references `auth.users(id)` and cascades on account deletion. A bounded JSON snapshot holds display name, headline, summary, selected career IDs, primary career, and self-reported learning IDs. Authenticated users can read, insert, and update their own row through RLS. The snapshot uses last-write-wins semantics across tabs and devices.
+The foundation migration creates `public.workspaces`. Its primary key references `auth.users(id)` and cascades on account deletion. A bounded JSON snapshot holds display name, headline, summary, selected career IDs, primary career, self-reported learning IDs, private notes, and bookmarks. Authenticated users can read, insert, and update their own row through RLS. The snapshot uses last-write-wins semantics across tabs and devices.
 
 The public career catalog is code-versioned JSON. No verification, roles, evidence, or credentials use this snapshot. Future relational migrations should version career and skill definitions, use organization-scoped policies, and separate candidate inputs from grading/issuance records.

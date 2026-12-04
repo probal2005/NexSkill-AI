@@ -26,3 +26,8 @@ test('resume exports attributed learning and excludes unsupported qualifications
   assert.match(text, /Learning completed \(self-tracked\)\nJavaScript/);
   assert.doesNotMatch(text, /unknown|verified/i);
 });
+
+test('pre-notebook workspaces still load and invalid notes are rejected', () => {
+  assert.deepEqual(workspaceSchema.parse({ profile: emptyWorkspace.profile, careers: [], primary: null, learned: [] }).notes, {});
+  assert.equal(workspaceSchema.safeParse({ ...emptyWorkspace, notes: { javascript: { text: 'a'.repeat(401), bookmarked: false } } }).success, false);
+});
