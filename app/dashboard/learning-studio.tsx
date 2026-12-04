@@ -23,7 +23,7 @@ export default function LearningStudio({ catalog, state, account, mentorEnabled,
   const [filter, setFilter] = useState('');
   const [topic, setTopic] = useState(Object.keys(catalog.skills)[0]);
   const [answer, setAnswer] = useState('');
-  const [error, setError] = useState<'failed' | 'quota' | 'unavailable' | ''>('');
+  const [error, setError] = useState<'failed' | 'quota' | 'unavailable' | 'examPaused' | ''>('');
   const [loading, setLoading] = useState(false);
   const { language, minutes, days } = state.study;
   const copy = learningCopy[language];
@@ -44,6 +44,7 @@ export default function LearningStudio({ catalog, state, account, mentorEnabled,
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question, skill: topic, language }),
       });
+      if (response.status === 423) { setError('examPaused'); return; }
       if (response.status === 429) { setError('quota'); return; }
       if (response.status === 503) { setError('unavailable'); return; }
       if (!response.ok) throw new Error('Mentor response failed');

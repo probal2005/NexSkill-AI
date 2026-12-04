@@ -149,6 +149,7 @@ export default function Workspace({ catalog, account, cloudEnabled, mentorEnable
       <nav aria-label="Workspace navigation">
         <p className="nav-caption">Workspace</p>
         {views.slice(0, 11).map(({ id, label, icon: Icon }) => <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => move(id)}><Icon size={18} />{label}</button>)}
+        <Link className="exam-workspace-link" href="/exams">Independent exams</Link>
         <p className="nav-caption">Professional identity</p>
         {views.slice(11).map(({ id, label, icon: Icon }) => <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => move(id)}><Icon size={18} />{label}</button>)}
       </nav>

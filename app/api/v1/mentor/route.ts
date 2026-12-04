@@ -20,6 +20,9 @@ export async function POST(request: Request) {
   const parsed = mentorInput.safeParse(data);
   if (!parsed.success) return reply({ error: 'Choose a skill and enter a question of 5 to 800 characters.' }, 400);
   try {
+    const active = await client.rpc('independent_exam_active');
+    if (active.error) return reply({ error: 'Exam policy could not be checked.' }, 503);
+    if (active.data === true) return reply({ error: 'The mentor is paused during independent exams.' }, 423);
     const [catalog, profile] = await Promise.all([
       getCatalog(), client.from('workspaces').select('state').eq('user_id', user.id).maybeSingle(),
     ]);
@@ -34,6 +37,9 @@ export async function POST(request: Request) {
       question: parsed.data.question, topic: topic.name, language: parsed.data.language, career, guide: topic.provider,
       studied: workspace.success && workspace.data.learned.includes(parsed.data.skill),
     });
+    const latest = await client.rpc('independent_exam_active');
+    if (latest.error) return reply({ error: 'Exam policy could not be checked.' }, 503);
+    if (latest.data === true) return reply({ error: 'The mentor is paused during independent exams.' }, 423);
     return reply({ answer }, 200);
   } catch {
     return reply({ error: 'The AI provider could not answer. Use the official guide or try again later.' }, 502);

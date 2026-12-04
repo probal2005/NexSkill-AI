@@ -7,3 +7,5 @@ The public career catalog is served from the operator-editable `public.career_ca
 The `public.shared_profiles` table contains only snapshots explicitly published by account owners. Authenticated owners can manage their own snapshots. Anonymous access is limited to a function that resolves a single random share ID and returns the display name, headline and biography. The function never returns the owner ID.
 
 `practice_drafts` saves one owner-scoped draft for each coding challenge. `practice_attempts` retains the ten newest source snapshots and formative scores per owner and challenge. Both use row-level ownership checks. A private UTC-day quota table and restricted atomic function count runner attempts.
+
+`exam_attempts` stores one versioned attempt per ID, with owner-only column-limited reads, deadlines, snapshots, technical scores, integrity status and appeal status. The service-role-only transitions own official writes and grading leases. `private.exam_events` retains state-transition and reviewer audit events. `private.exam_reviewers` is operator-managed.

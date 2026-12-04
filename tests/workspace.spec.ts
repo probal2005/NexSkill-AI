@@ -152,3 +152,38 @@ test('Monaco loads locally and challenge drafts persist with execution disabled'
   const disabled = await page.request.post('/api/v1/practice/run', { headers: { Origin: origin }, data: { challenge: 'count-words', code: 'print(1)' } });
   expect(disabled.status()).toBe(503);
 });
+
+test('independent exam submits code and files an appeal through the candidate workspace', async ({ page }) => {
+  const id = '00000000-0000-0000-0000-000000000011';
+  const row = {
+    id, version: 'javascript-streak-v1', state: 'active', started_at: new Date().toISOString(),
+    deadline: new Date(Date.now() + 120000).toISOString(), draft: '', grade: 0, grading_attempts: 0,
+    passed_tests: 0, test_count: 5, passed: false, integrity: 'unreviewed', flags: 0, appeal: 'none',
+  };
+  let started = false;
+  await page.route('**/api/v1/exams**', async route => {
+    if (route.request().method() === 'GET') {
+      await route.fulfill({ json: { attempts: started ? [row] : [], canStart: true, canReview: false, reviewQueue: [], serverTime: new Date().toISOString() } });
+      return;
+    }
+    const body = route.request().postDataJSON();
+    if (body.action === 'start') { expect(body.consent).toBe(true); started = true; }
+    if (body.action === 'submit') {
+      expect(body.code).toBe('console.log(0);');
+      Object.assign(row, { state: 'graded', grade: 80, passed_tests: 4, passed: true, integrity: 'clear' });
+    }
+    if (body.action === 'appeal') row.appeal = 'open';
+    await route.fulfill({ json: { id } });
+  });
+  await page.goto('/exams');
+  await expect(page.getByRole('button', { name: 'Start or resume exam' })).toBeDisabled();
+  await page.getByRole('checkbox', { name: 'I agree' }).check();
+  await page.getByRole('button', { name: 'Start or resume exam' }).click();
+  await expect(page.getByText('Time remaining')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Exam source code' }).fill('console.log(0);');
+  await page.getByRole('button', { name: 'Submit final answer' }).click();
+  await expect(page.getByText('Passing score')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Appeal reason' }).fill('Please review the final result.');
+  await page.getByRole('button', { name: 'File appeal' }).click();
+  await expect(page.getByText('Appeal: open.')).toBeVisible();
+});

@@ -21,6 +21,9 @@ export async function POST(request: Request) {
   if (!parsed.success || !parsed.data.code.trim()) return reply({ error: 'Enter valid code up to 12 KB.' }, 400);
   const challenge = challenges.find(item => item.id === parsed.data.challenge);
   if (!challenge || !runner.ids[challenge.language]) return reply({ error: 'This challenge runner is unavailable.' }, 503);
+  const active = await client.rpc('independent_exam_active');
+  if (active.error) return reply({ error: 'Exam policy could not be checked.' }, 503);
+  if (active.data === true) return reply({ error: 'Practice runs are paused during independent exams.' }, 423);
   const quota = await client.rpc('consume_practice_quota');
   if (quota.error) return reply({ error: 'The practice quota service is unavailable.' }, 503);
   if (quota.data !== true) return reply({ error: 'Your daily practice run limit has been reached.' }, 429);

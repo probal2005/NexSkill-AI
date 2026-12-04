@@ -6,7 +6,7 @@ import { PGlite } from '@electric-sql/pglite';
 test('workspace migration limits rows to their owner and grants no anonymous access', async () => {
   const db = new PGlite();
   try {
-    await db.exec(`create role anon; create role authenticated;
+    await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
       create schema auth; grant usage on schema auth to authenticated;
       create table auth.users (id uuid primary key);
       create function auth.uid() returns uuid language sql stable as
@@ -59,6 +59,81 @@ test('workspace migration limits rows to their owner and grants no anonymous acc
     await db.query('delete from public.shared_profiles where share_id = $1', [id]);
     await db.exec('set role anon');
     assert.equal((await db.query('select * from public.lookup_shared_profile($1)', [id])).rows.length, 0);
+  } finally {
+    await db.close();
+  }
+});
+
+test('independent exam timing, grading, ownership and review are enforced by the database', async () => {
+  const db = new PGlite();
+  const candidate = '00000000-0000-0000-0000-000000000011';
+  const reviewer = '00000000-0000-0000-0000-000000000012';
+  const other = '00000000-0000-0000-0000-000000000013';
+  const value = async (sql, params = []) => (await db.query(sql, params)).rows[0]?.value;
+  async function user(id) {
+    await db.exec('set role authenticated');
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [id]);
+  }
+  try {
+    await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
+      create schema auth; grant usage on schema auth to authenticated;
+      create table auth.users (id uuid primary key);
+      create function auth.uid() returns uuid language sql stable as
+        'select nullif(current_setting(''request.jwt.claim.sub'', true), '''')::uuid';`);
+    await db.query('insert into auth.users values ($1), ($2), ($3)', [candidate, reviewer, other]);
+    const directory = new URL('../supabase/migrations/', import.meta.url);
+    for (const file of (await readdir(directory)).filter(name => name.endsWith('.sql')).sort()) {
+      await db.exec(await readFile(new URL(file, directory), 'utf8'));
+    }
+    await db.query('insert into private.exam_reviewers values ($1), ($2)', [reviewer, other]);
+    await db.exec('set role service_role');
+    const id = await value('select public.start_independent_exam($1) as value', [candidate]);
+    assert.ok(id);
+    assert.equal(await value('select public.start_independent_exam($1) as value', [candidate]), id);
+    const action = 'select public.record_exam_candidate_action($1,$2,$3,$4) as value';
+    assert.equal(await value(action, [other, id, 'submit', 'impostor']), false);
+    assert.equal(await value(action, [candidate, id, 'save', 'draft']), true);
+    await user(candidate);
+    assert.equal(await value('select public.independent_exam_active() as value'), true);
+    assert.equal(await value('select draft as value from public.exam_attempts'), 'draft');
+    await assert.rejects(db.query('select lease_id from public.exam_attempts'), /permission denied/);
+    await assert.rejects(db.query('update public.exam_attempts set grade = 100'), /permission denied/);
+    await assert.rejects(db.query('select public.finish_exam_grading($1,$1,5::smallint)', [id]), /permission denied/);
+    assert.equal((await db.query('select * from public.exam_review_queue()')).rows.length, 0);
+    await user(other);
+    assert.equal((await db.query('select id from public.exam_attempts')).rows.length, 0);
+    await db.exec('set role service_role');
+    assert.equal(await value(action, [candidate, id, 'flag', 'tab-hidden']), true);
+    assert.equal(await value(action, [candidate, id, 'submit', 'final source']), true);
+    assert.equal(await value(action, [candidate, id, 'save', 'late write']), false);
+    const claim = 'select lease as value from public.claim_exam_grading($1,$2)';
+    const lease = await value(claim, [candidate, id]);
+    assert.ok(lease);
+    assert.equal(await value(claim, [candidate, id]), undefined);
+    const finish = 'select public.finish_exam_grading($1,$2,$3::smallint) as value';
+    assert.equal(await value(finish, [id, other, 5]), false);
+    assert.equal(await value(finish, [id, lease, 4]), true);
+    assert.equal(await value(finish, [id, lease, 5]), false);
+    assert.equal(await value(action, [candidate, id, 'appeal', 'Please review the recorded focus change.']), true);
+    await user(reviewer);
+    const queue = (await db.query('select * from public.exam_review_queue()')).rows;
+    assert.equal(queue[0].grade, 80);
+    assert.equal(queue[0].integrity, 'review-required');
+    assert.equal(queue[0].source, 'final source');
+    assert.equal(queue[0].signals[0].event, 'tab-hidden');
+    assert.equal(await value("select public.record_exam_review($1,'confirm','Reviewed the recorded signals.') as value", [id]), true);
+    assert.equal(await value("select public.record_exam_review($1,'uphold','Reviewed the session context.') as value", [id]), false);
+    assert.equal((await db.query('select * from public.exam_review_queue()')).rows.length, 0);
+    await user(other);
+    assert.equal(await value("select public.record_exam_review($1,'uphold','Reviewed the session context.') as value", [id]), true);
+    await user(candidate);
+    const result = (await db.query('select grade, integrity, appeal from public.exam_attempts')).rows[0];
+    assert.deepEqual(result, { grade: 80, integrity: 'clear', appeal: 'upheld' });
+    assert.equal(await value('select public.independent_exam_active() as value'), false);
+    await db.exec('set role service_role');
+    const expired = await value('select public.start_independent_exam($1) as value', [candidate]);
+    await db.query("update public.exam_attempts set started_at=now()-interval '21 minutes',deadline=now()-interval '1 minute' where id=$1", [expired]);
+    assert.equal(await value(action, [candidate, expired, 'submit', 'late answer']), false);
   } finally {
     await db.close();
   }

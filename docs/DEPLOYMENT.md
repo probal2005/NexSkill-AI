@@ -34,3 +34,9 @@ Set these server-only Vercel variables after review:
 - `NEX_PRACTICE_RUNNER_APPROVED=true` enables configured languages after the deployment review.
 
 The application allows 12 practice suites per account per UTC day, up to three jobs per suite. Failed attempts consume quota. Only approved, first-party operators should have access to the runner credentials.
+
+### Independent exams
+
+Apply the independent exam migration before deploying. Exams remain gated separately from practice. Configure an approved JavaScript Judge0 runtime, then add `SUPABASE_SERVICE_ROLE_KEY` and `NEX_EXAM_TEST_SEED` as sensitive, server-only variables. Use a stable randomly generated seed of at least 32 characters. Keep the seed for this exam version for the life of pending submissions so retries use the same cases. Enable starts only after isolation and sandbox operations are reviewed by setting `NEX_EXAMS_APPROVED=true`.
+
+Assign reviewers through a privileged database operator by inserting the reviewer’s authenticated user UUID in `private.exam_reviewers`. A reviewer can access only pending flagged attempts and appeals through the workflow, cannot review their own attempt or an appeal of their own integrity decision, and cannot edit the technical score. No accounts are promoted by application code.

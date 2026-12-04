@@ -78,3 +78,18 @@ test('mentor adapters use bounded requests and parse only visible provider text'
   await assert.rejects(generateMentorReply(gemini, context, async () => new Response(null, { status: 503 })), /unavailable/);
   assert.equal(mentorInput.safeParse({ ...context, skill: 'sql' }).success, false);
 });
+
+test('independent exam uses secret-derived versioned cases and rejects client-provided grades', async () => {
+  const { buildExamSuite } = await import('../lib/exam-grader.ts');
+  const { examAction } = await import('../lib/exam.ts');
+  const id = '00000000-0000-0000-0000-000000000011';
+  const seed = 'disposable-test-seed-for-exam-testing';
+  const cases = buildExamSuite(id, seed);
+  assert.equal(cases.length, 5);
+  assert.deepEqual(cases, buildExamSuite(id, seed));
+  assert.notDeepEqual(cases, buildExamSuite(id, seed + 'different'));
+  assert.equal(cases[0].expected, '0');
+  assert.equal(cases[1].expected, '1');
+  assert.equal(cases[4].expected, '4');
+  assert.equal(examAction.safeParse({ action: 'submit', id, code: 'console.log(0);', grade: 100 }).success, false);
+});

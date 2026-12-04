@@ -19,3 +19,7 @@ Added a multilingual study planner, ranked publisher resource discovery, and acc
 ## Coding practice
 
 Added a locally served Monaco editor, three language-specific challenges, private drafts and source history, and an approval-gated isolated Judge0 runner adapter with bounded sample-test execution.
+
+## Independent exam pilot
+
+Added one timed JavaScript exam with autosaved drafts, locked submissions, hidden deterministic grading cases, advisory integrity events, and an authorized review and appeals queue. Candidate intake remains gated on the reviewed runner and server-side grader configuration.
