@@ -19,8 +19,12 @@ test('workspace migration limits rows to their owner and grants no anonymous acc
     await db.exec('set role anon');
     assert.equal((await db.query("select id from public.career_catalog where id = 'active'")).rows.length, 1);
     await assert.rejects(db.query('select * from public.shared_profiles'), /permission denied/);
+    await assert.rejects(db.query('select public.consume_mentor_quota()'), /permission denied/);
     await assert.rejects(db.query('select * from public.workspaces'), /permission denied/);
     await db.exec("set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001'");
+    const calls = await db.query('select public.consume_mentor_quota() as allowed from generate_series(1, 11)');
+    assert.deepEqual(calls.rows.map(row => row.allowed), [...Array(10).fill(true), false]);
+    await assert.rejects(db.query('select * from private.mentor_daily_usage'), /permission denied/);
     const state = { profile: {}, careers: [], primary: null, learned: [] };
     await db.query("insert into public.workspaces (user_id,state) values ('00000000-0000-0000-0000-000000000001', $1)", [state]);
     assert.equal((await db.query('select * from public.workspaces')).rows.length, 1);
@@ -32,6 +36,8 @@ test('workspace migration limits rows to their owner and grants no anonymous acc
     assert.equal((await db.query('select * from public.workspaces')).rows.length, 0);
     await assert.rejects(db.query("insert into public.workspaces (user_id,state) values ('00000000-0000-0000-0000-000000000001', $1)", [state]), /row-level security/);
     assert.equal((await db.query('select * from public.shared_profiles')).rows.length, 0);
+    const secondQuota = await db.query('select public.consume_mentor_quota() as allowed');
+    assert.equal(secondQuota.rows[0].allowed, true);
     const deniedDelete = await db.query('delete from public.shared_profiles where share_id = $1 returning share_id', [id]);
     assert.equal(deniedDelete.rows.length, 0);
     await db.exec('set role anon');

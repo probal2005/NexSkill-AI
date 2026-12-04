@@ -110,3 +110,24 @@ test('missions deduplicate shared skills and update learning progress', async ({
   await page.getByRole('button', { name: 'Learning roadmap' }).click();
   await expect(page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Git & version control' }) }).getByRole('checkbox')).toBeChecked();
 });
+
+test('builds a personalized study plan, filters resources, and offers mentor fallback', async ({ page }) => {
+  await page.goto('/dashboard');
+  await page.getByRole('button', { name: 'Career paths', exact: true }).click();
+  await page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Full Stack Developer' }) }).getByRole('button', { name: 'Add path' }).click();
+  await page.getByRole('button', { name: 'Learning studio', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Minutes per session' }).selectOption('45');
+  await expect(page.getByText('Read: 27 min · Practice: 18 min').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Resource discovery' }).click();
+  await page.getByRole('combobox', { name: 'Format' }).selectOption('Certificate');
+  await page.getByRole('combobox', { name: 'Skill', exact: true }).selectOption('sql');
+  await expect(page.getByRole('link', { name: 'Open publisher resource' })).toHaveAttribute('href', 'https://cs50.harvard.edu/sql/certificate/');
+  await page.getByRole('button', { name: 'AI mentor' }).click();
+  await expect(page.getByText('The AI mentor is unavailable. You can continue with the official guide.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open guide' })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Learning language' }).selectOption('bn');
+  await expect(page.getByRole('heading', { name: 'শেখার স্টুডিও' })).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Learning studio', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'শেখার স্টুডিও' })).toBeVisible();
+});

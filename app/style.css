@@ -144,3 +144,7 @@ tbody tr:last-child > * { border-bottom:0; }
   .shell:has(.resume-card) :is(.dashboard,.resume-card) { border:0; padding:0; background:#fff; }
 }
 .profile-bio { white-space:pre-wrap; overflow-wrap:anywhere; }
+.learning-sections { flex-wrap:wrap; margin-bottom:18px; }
+.learning-controls { align-items:stretch; flex-wrap:wrap; gap:14px; }
+.learning-controls select { min-width:135px; }
+.learning-sections + .activity-card .activity-select { margin-top:14px; }

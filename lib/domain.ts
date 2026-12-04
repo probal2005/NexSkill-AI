@@ -30,6 +30,11 @@ export const workspaceSchema = z.object({
   careers: z.array(z.string().regex(/^[a-z][a-z0-9-]{0,63}$/)).max(20).refine(ids => new Set(ids).size === ids.length),
   primary: z.string().nullable(),
   notes: learningNotes.default({}),
+  study: z.object({
+    language: z.enum(['en', 'bn', 'hi']),
+    minutes: z.number().int().min(15).max(90),
+    days: z.number().int().min(1).max(7),
+  }).strict().default({ language: 'en', minutes: 30, days: 3 }),
   practice: z.record(skillId, z.number().int().min(0).max(3))
     .refine(results => Object.keys(results).length <= 3).default({}),
   projects: z.record(skillId, projectEntry)
@@ -43,7 +48,7 @@ export type Skill = { name: string; description: string; provider: string; url: 
 export type Career = { id: string; name: string; category: string; description: string; color: string; skills: { id: string; weight: number }[] };
 export type Catalog = { careers: Career[]; skills: Record<string, Skill> };
 
-export const emptyWorkspace: Workspace = { profile: { name: '', headline: '', bio: '' }, careers: [], primary: null, learned: [], notes: {}, practice: {}, projects: {}, applications: [] };
+export const emptyWorkspace: Workspace = { profile: { name: '', headline: '', bio: '' }, careers: [], primary: null, learned: [], notes: {}, study: { language: 'en', minutes: 30, days: 3 }, practice: {}, projects: {}, applications: [] };
 
 export function progress(requirements: Career['skills'], learned: string[]) {
   const completed = new Set(learned);

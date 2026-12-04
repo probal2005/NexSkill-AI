@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import LearningStudio from './learning-studio';
 import { Applications, Missions, Practice, ProjectLab } from './activities';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BookOpen, BriefcaseBusiness, Check, ClipboardCheck, FolderKanban, ChevronRight, Circle, Code2, Compass, FileText, ListChecks, GraduationCap, Layers3, LayoutGrid, Menu, Moon, Plus, Search, ShieldCheck, Sparkles, Star, Sun, UserRound } from 'lucide-react';
@@ -15,6 +16,7 @@ const views = [
   { id: 'learning', label: 'Learning roadmap', icon: BookOpen },
   { id: 'notebook', label: 'Learning notebook', icon: Bookmark },
   { id: 'skills', label: 'Skill DNA', icon: Layers3 },
+  { id: 'studio', label: 'Learning studio', icon: Sparkles },
   { id: 'missions', label: 'Learning missions', icon: ListChecks },
   { id: 'practice', label: 'Practice quizzes', icon: ClipboardCheck },
   { id: 'projects', label: 'Project lab', icon: FolderKanban },
@@ -38,7 +40,7 @@ function download(text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function Workspace({ catalog, account, cloudEnabled }: { catalog: Catalog; account: boolean; cloudEnabled: boolean }) {
+export default function Workspace({ catalog, account, cloudEnabled, mentorEnabled }: { catalog: Catalog; account: boolean; cloudEnabled: boolean; mentorEnabled: boolean }) {
   const [state, setState] = useState<State>(emptyWorkspace);
   const [view, setView] = useState<View>('overview');
   const [selected, setSelected] = useState('');
@@ -143,9 +145,9 @@ export default function Workspace({ catalog, account, cloudEnabled }: { catalog:
       <Brand />
       <nav aria-label="Workspace navigation">
         <p className="nav-caption">Workspace</p>
-        {views.slice(0, 9).map(({ id, label, icon: Icon }) => <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => move(id)}><Icon size={18} />{label}</button>)}
+        {views.slice(0, 10).map(({ id, label, icon: Icon }) => <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => move(id)}><Icon size={18} />{label}</button>)}
         <p className="nav-caption">Professional identity</p>
-        {views.slice(9).map(({ id, label, icon: Icon }) => <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => move(id)}><Icon size={18} />{label}</button>)}
+        {views.slice(10).map(({ id, label, icon: Icon }) => <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => move(id)}><Icon size={18} />{label}</button>)}
       </nav>
       <div className="side-footer"><div className="identity"><span className="avatar"><UserRound size={17} /></span><span><strong>{state.profile.name || 'Your workspace'}</strong><small>{account ? 'Account storage' : 'Stored in this browser'}</small></span></div>{account ? <form action={signOut}><button className="text-button">Sign out</button></form> : cloudEnabled && <Link href="/login">Sign in</Link>}</div>
     </aside>
@@ -186,6 +188,7 @@ export default function Workspace({ catalog, account, cloudEnabled }: { catalog:
             saveNote(notebookSkill, String(fields.get('note') ?? ''), fields.has('bookmark'));
           }}><label>Study note<textarea name="note" maxLength={400} rows={5} defaultValue={currentNote?.text ?? ''} /></label><label className="notebook-bookmark"><input type="checkbox" name="bookmark" defaultChecked={currentNote?.bookmarked ?? false} /> Bookmark this guide</label><button className="button primary" disabled={disabled}>Save note</button></form>}<div className="section-title"><h2>Bookmarked guides</h2></div><div className="card row-list">{bookmarkedGuides.map(([id, skill]) => <a className="career-row" key={id} href={skill.url} target="_blank" rel="noreferrer"><Bookmark size={17} /><strong>{skill.name}</strong><ArrowUpRight size={16} /></a>)}{bookmarkedGuides.length === 0 && <p className="notebook-empty">No guides bookmarked yet.</p>}</div></>}
         {view === 'skills' && <><div className="page-heading"><h1>Skill DNA</h1><p>See how the same learning milestone applies to multiple careers.</p></div><div className="card table-wrap"><table><thead><tr><th>Skill</th><th>Learning status</th><th>Selected paths</th></tr></thead><tbody>{Object.entries(catalog.skills).map(([id, skill]) => <tr key={id}><th scope="row">{skill.name}</th><td>{state.learned.includes(id) ? 'Completed · self-tracked' : 'To learn'}</td><td>{chosen.filter(career => career.skills.some(item => item.id === id)).map(career => career.name).join(', ') || '—'}</td></tr>)}</tbody></table></div></>}
+        {view === 'studio' && <LearningStudio catalog={catalog} state={state} account={account} mentorEnabled={mentorEnabled} disabled={disabled} save={save} />}
         {view === 'missions' && <Missions catalog={catalog} state={state} disabled={disabled} save={save} />}
         {view === 'practice' && <Practice state={state} disabled={disabled} save={save} />}
         {view === 'projects' && <ProjectLab catalog={catalog} state={state} disabled={disabled} save={save} />}

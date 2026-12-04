@@ -11,3 +11,7 @@ Added career-based learning missions, three formative quizzes, four project brie
 ## Accounts and career profiles
 
 Added password recovery, account workspace session restoration, opt-in profile sharing with revocation, and an operator-editable database catalog. Verified account confirmation, recovery, isolation, and profile privacy using two disposable accounts and a local mail inbox.
+
+## Learning studio
+
+Added a multilingual study planner, ranked publisher resource discovery, and account-gated AI mentor support for OpenAI and Gemini. The mentor has a server-side attempt quota and guide fallback.
