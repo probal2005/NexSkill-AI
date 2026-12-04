@@ -15,3 +15,7 @@ Added password recovery, account workspace session restoration, opt-in profile s
 ## Learning studio
 
 Added a multilingual study planner, ranked publisher resource discovery, and account-gated AI mentor support for OpenAI and Gemini. The mentor has a server-side attempt quota and guide fallback.
+
+## Coding practice
+
+Added a locally served Monaco editor, three language-specific challenges, private drafts and source history, and an approval-gated isolated Judge0 runner adapter with bounded sample-test execution.

@@ -72,6 +72,16 @@ try {
   assert.equal(secondState.profile.name, '');
   assert.deepEqual(secondState.learned, []);
 
+  await first.getByRole('button', { name: 'Coding practice', exact: true }).click();
+  await first.getByRole('button', { name: 'Use plain text editor' }).click();
+  const draft = 'console.log(42);';
+  await first.getByRole('textbox', { name: 'Practice source code' }).fill(draft);
+  await first.getByRole('button', { name: 'Save draft' }).click();
+  await first.getByText('Draft saved to your account.').waitFor();
+  const draftPath = app + '/api/v1/practice/draft?challenge=sum-even';
+  assert.equal((await (await one.request.get(draftPath)).json()).code, draft);
+  assert.equal((await (await two.request.get(draftPath)).json()).code, null);
+
   await first.goto(app + '/profile/settings');
   await first.getByLabel('Share headline').check();
   await first.getByRole('button', { name: 'Publish profile' }).click();
@@ -104,6 +114,7 @@ try {
   await reset.goto(app + '/dashboard');
   await reset.getByRole('heading', { name: 'Welcome, Disposable First Profile' }).waitFor();
   assert.deepEqual((await (await recovery.request.get(app + '/api/v1/workspace')).json()).state, firstState);
+  assert.equal((await (await recovery.request.get(draftPath)).json()).code, draft);
   console.log('Passed account registration, email confirmation, recovery, cross-device persistence, and private sharing checks.');
 } finally {
   await browser.close();

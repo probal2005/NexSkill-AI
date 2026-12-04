@@ -131,3 +131,24 @@ test('builds a personalized study plan, filters resources, and offers mentor fal
   await page.getByRole('button', { name: 'Learning studio', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'শেখার স্টুডিও' })).toBeVisible();
 });
+
+test('Monaco loads locally and challenge drafts persist with execution disabled', async ({ page }) => {
+  await page.goto('/dashboard');
+  await page.getByRole('button', { name: 'Coding practice', exact: true }).click();
+  await expect(page.locator('.monaco-editor')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Challenge' }).selectOption('count-words');
+  await page.getByRole('button', { name: 'Use plain text editor' }).click();
+  await page.getByRole('textbox', { name: 'Practice source code' }).fill('print(len(set(input().lower().split())))');
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page.getByText('Draft saved in this browser.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Run sample tests' })).toBeDisabled();
+  await expect(page.getByText('Isolated execution is unavailable for this language.')).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Coding practice', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Challenge' }).selectOption('count-words');
+  await page.getByRole('button', { name: 'Use plain text editor' }).click();
+  await expect(page.getByRole('textbox', { name: 'Practice source code' })).toHaveValue('print(len(set(input().lower().split())))');
+  const origin = new URL(page.url()).origin;
+  const disabled = await page.request.post('/api/v1/practice/run', { headers: { Origin: origin }, data: { challenge: 'count-words', code: 'print(1)' } });
+  expect(disabled.status()).toBe(503);
+});

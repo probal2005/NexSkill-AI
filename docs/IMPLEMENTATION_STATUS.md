@@ -7,7 +7,7 @@
 | NexCareer | Four database-backed career paths, multi-selection, primary path and roadmap. Operators can edit the active catalog in Supabase. Career versions, archiving and a dedicated admin UI remain pending. |
 | NexLearn, NexSkill DNA | Curated first-party guides, private study notes, bookmarks, self-tracked learning, weighted progress and cross-career matching. Learning Studio adds personalized study sessions, English/Bengali/Hindi controls, and curated resources. OpenAI and Gemini mentor adapters, quota, and failure fallback are implemented. Monthly GitHub Actions checks revalidate curated publisher links. Live provider activation and verified skills remain pending. |
 | NexResume and NexPortfolio | Career-focused profile drafts, text download and browser print-to-PDF. Versioning, server-generated PDF, DOCX, sharing and public portfolio remain pending. |
-| NexPractice | Three formative quizzes with deterministic feedback and saved best scores. Monaco and isolated code execution remain pending. |
+| NexPractice | Three formative quizzes with deterministic feedback and saved best scores. Monaco, JavaScript/Python/SQLite challenges, private drafts and attempt history are implemented. The production runner is disabled pending a configured and reviewed Judge0 deployment. Custom input and autosave remain pending. |
 | NexExam, NexTrust, NexGrade | Pending formal assessment, integrity review and credential eligibility workflows. |
 | NexBadge, NexCertificate, NexPassport, NexProof | Pending verified assessment and evidence infrastructure. |
 | NexLab, NexMission | Four career-aligned project briefs with private milestone and evidence tracking. Learning missions derive from incomplete selected-career skills and share roadmap progress. |

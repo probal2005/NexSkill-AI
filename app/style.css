@@ -148,3 +148,7 @@ tbody tr:last-child > * { border-bottom:0; }
 .learning-controls { align-items:stretch; flex-wrap:wrap; gap:14px; }
 .learning-controls select { min-width:135px; }
 .learning-sections + .activity-card .activity-select { margin-top:14px; }
+.practice-editor { border:1px solid var(--line); border-radius:8px; overflow:hidden; min-height:320px; }
+.practice-toolbar { justify-content:space-between; flex-wrap:wrap; }
+.practice-plain { width:100%; min-height:320px; resize:vertical; padding:12px; border:1px solid var(--line); border-radius:8px; color:var(--text); background:var(--bg); font-family:monospace; }
+.practice-output { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--bg); padding:10px; }

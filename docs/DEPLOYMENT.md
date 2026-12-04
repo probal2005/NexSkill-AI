@@ -21,3 +21,16 @@ Apply the mentor quota migration before enabling a provider. Configure either Op
 - `NEX_MENTOR_MODEL` optionally overrides the default model. Defaults are `gpt-4.1-mini` and `gemini-2.5-flash`.
 
 Review provider billing and set provider-side limits before enabling the integration. The app permits ten provider attempts per account per UTC day, including failed attempts. Study plans and curated resource discovery run without a provider.
+
+### Isolated coding practice
+
+Apply the coding practice migration. The editor and drafts run without a code runner. To enable execution, provision a dedicated Judge0 CE deployment on separate, reviewed sandbox infrastructure. Keep the sandbox workers separated from the main app, databases, credentials, and private networks. Verify that the service enforces network, memory, CPU, process, output and cleanup controls against actual jobs, and apply service-wide capacity limits. A standard Docker container by itself does not meet the isolation requirement.
+
+Set these server-only Vercel variables after review:
+
+- `JUDGE0_API_URL` is the HTTPS base URL for the authenticated Judge0 instance. Its batch path is `/submissions/batch`.
+- `JUDGE0_AUTH_TOKEN` is a sensitive token sent as `X-Auth-Token`.
+- `JUDGE0_LANGUAGE_JAVASCRIPT`, `JUDGE0_LANGUAGE_PYTHON` and `JUDGE0_LANGUAGE_SQL` are positive runtime IDs from that instance. Enable only the languages whose end-to-end sample runs pass. SQL requires the SQLite command-line runtime.
+- `NEX_PRACTICE_RUNNER_APPROVED=true` enables configured languages after the deployment review.
+
+The application allows 12 practice suites per account per UTC day, up to three jobs per suite. Failed attempts consume quota. Only approved, first-party operators should have access to the runner credentials.

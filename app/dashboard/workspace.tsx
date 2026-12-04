@@ -1,5 +1,7 @@
 'use client';
 import Link from 'next/link';
+import CodingLab from './coding-lab';
+import type { PracticeLanguage } from '../../lib/coding-practice';
 import LearningStudio from './learning-studio';
 import { Applications, Missions, Practice, ProjectLab } from './activities';
 import { useEffect, useRef, useState } from 'react';
@@ -19,6 +21,7 @@ const views = [
   { id: 'studio', label: 'Learning studio', icon: Sparkles },
   { id: 'missions', label: 'Learning missions', icon: ListChecks },
   { id: 'practice', label: 'Practice quizzes', icon: ClipboardCheck },
+  { id: 'coding', label: 'Coding practice', icon: Code2 },
   { id: 'projects', label: 'Project lab', icon: FolderKanban },
   { id: 'applications', label: 'Application tracker', icon: BriefcaseBusiness },
   { id: 'profile', label: 'Professional profile', icon: UserRound },
@@ -40,7 +43,7 @@ function download(text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function Workspace({ catalog, account, cloudEnabled, mentorEnabled }: { catalog: Catalog; account: boolean; cloudEnabled: boolean; mentorEnabled: boolean }) {
+export default function Workspace({ catalog, account, cloudEnabled, mentorEnabled, practiceLanguages }: { catalog: Catalog; account: boolean; cloudEnabled: boolean; mentorEnabled: boolean; practiceLanguages: PracticeLanguage[] }) {
   const [state, setState] = useState<State>(emptyWorkspace);
   const [view, setView] = useState<View>('overview');
   const [selected, setSelected] = useState('');
@@ -145,9 +148,9 @@ export default function Workspace({ catalog, account, cloudEnabled, mentorEnable
       <Brand />
       <nav aria-label="Workspace navigation">
         <p className="nav-caption">Workspace</p>
-        {views.slice(0, 10).map(({ id, label, icon: Icon }) => <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => move(id)}><Icon size={18} />{label}</button>)}
+        {views.slice(0, 11).map(({ id, label, icon: Icon }) => <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => move(id)}><Icon size={18} />{label}</button>)}
         <p className="nav-caption">Professional identity</p>
-        {views.slice(10).map(({ id, label, icon: Icon }) => <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => move(id)}><Icon size={18} />{label}</button>)}
+        {views.slice(11).map(({ id, label, icon: Icon }) => <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => move(id)}><Icon size={18} />{label}</button>)}
       </nav>
       <div className="side-footer"><div className="identity"><span className="avatar"><UserRound size={17} /></span><span><strong>{state.profile.name || 'Your workspace'}</strong><small>{account ? 'Account storage' : 'Stored in this browser'}</small></span></div>{account ? <form action={signOut}><button className="text-button">Sign out</button></form> : cloudEnabled && <Link href="/login">Sign in</Link>}</div>
     </aside>
@@ -191,6 +194,7 @@ export default function Workspace({ catalog, account, cloudEnabled, mentorEnable
         {view === 'studio' && <LearningStudio catalog={catalog} state={state} account={account} mentorEnabled={mentorEnabled} disabled={disabled} save={save} />}
         {view === 'missions' && <Missions catalog={catalog} state={state} disabled={disabled} save={save} />}
         {view === 'practice' && <Practice state={state} disabled={disabled} save={save} />}
+        {view === 'coding' && <CodingLab account={account} allowed={practiceLanguages} theme={theme} />}
         {view === 'projects' && <ProjectLab catalog={catalog} state={state} disabled={disabled} save={save} />}
         {view === 'applications' && <Applications state={state} disabled={disabled} save={save} />}
         {view === 'profile' && <><div className="page-heading"><h1>Professional profile</h1><p>Save the details you want to use in your resume.</p></div>{ready && <form className="card form-stack" onSubmit={event => {
