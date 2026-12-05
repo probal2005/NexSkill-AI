@@ -38,7 +38,7 @@ export const workspaceSchema = z.object({
   practice: z.record(skillId, z.number().int().min(0).max(3))
     .refine(results => Object.keys(results).length <= 3).default({}),
   projects: z.record(skillId, projectEntry)
-    .refine(entries => Object.keys(entries).length <= 4).default({}),
+    .refine(entries => Object.keys(entries).length <= 5).default({}),
   applications: z.array(applicationSchema).max(10)
     .refine(entries => new Set(entries.map(entry => entry.id)).size === entries.length).default([]),
   learned: z.array(z.string().regex(/^[a-z][a-z0-9-]{0,63}$/)).max(100).refine(ids => new Set(ids).size === ids.length),

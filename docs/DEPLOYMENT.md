@@ -44,3 +44,7 @@ Assign reviewers through a privileged database operator by inserting the reviewe
 ### Credentials and portfolios
 
 Apply the credential and portfolio migration before deploying. Credential issuance is database-driven and begins when a passing exam result is integrity-cleared with no open appeal. Holders opt in to public verification and portfolio publishing. Authorized exam reviewers can record revocations for other accounts. PDF certificates use a live verification QR code. The public verifier is the source of current status.
+
+### Collaboration hub
+
+Apply the collaboration migration. A privileged database operator creates real employer and campus entries in `public.hub_orgs` and assigns authorized managers in `public.hub_members` using their authenticated account IDs. Campus managers can enroll and remove ordinary campus members from the hub. Assign moderation access through `private.hub_moderators`. No organizations, members, or job advertisements are seeded in production. Operator-managed roles and tenant transitions should be reviewed before granting access.

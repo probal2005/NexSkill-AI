@@ -205,3 +205,34 @@ test('saves a resume revision and downloads a Word document', async ({ page }) =
   await page.getByRole('button', { name: 'Load revision' }).click();
   await expect(page.getByRole('button', { name: 'Return to current draft' })).toBeVisible();
 });
+
+test('collaboration hub shows course submissions, employer opportunities, discussions and campus controls', async ({ page }) => {
+  const id='00000000-0000-4000-8000-000000000044';
+  const org='00000000-0000-4000-8000-000000000045';
+  const job='00000000-0000-4000-8000-000000000046';
+  const posts:{id:string;parent:null;title:string;body:string;hidden:boolean}[]=[];
+  await page.route('**/api/v1/hub',async route=>{
+    if(route.request().method()==='POST'){
+      const body=route.request().postDataJSON();
+      expect(body.action).toBe('thread');
+      posts.push({id,parent:null,title:body.title,body:body.body,hidden:false});
+      await route.fulfill({json:{id}});return;
+    }
+    await route.fulfill({json:{userId:id,manageable:[org],portfolio:null,accountSkills:['javascript'],verifiedSkills:[],
+      orgs:[{id:org,name:'Example Campus',kind:'campus'}],members:[{org,person:id,role:'manager'}],
+      jobs:[{id:job,org,title:'Frontend contributor',description:'Sample employer role',skill:'javascript',open:true}],
+      applications:[],submissions:[],posts,reports:[],moderator:true}});
+  });
+  await page.goto('/hub');
+  await expect(page.getByRole('button',{name:'Submit project evidence'})).toBeVisible();
+  await page.getByRole('button',{name:'Hiring',exact:true}).click();
+  await expect(page.getByText('Self-tracked learning match',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Community',exact:true}).click();
+  await page.getByLabel('Discussion title').fill('Release discussion');
+  await page.getByLabel('Discussion message').fill('How do you review a release plan?');
+  await page.getByRole('button',{name:'Post discussion'}).click();
+  await expect(page.getByRole('heading',{name:'Release discussion'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Moderation queue'})).toBeVisible();
+  await page.getByRole('button',{name:'Campus',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Enroll account'})).toBeVisible();
+});

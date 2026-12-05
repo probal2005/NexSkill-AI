@@ -27,3 +27,7 @@ Added one timed JavaScript exam with autosaved drafts, locked submissions, hidde
 ## Credentials and portfolios
 
 Added automatic credential issuance for eligible exam passes, a private wallet, verification links, downloadable badges and QR-enabled certificates, opt-in portfolios, and private resume revisions with Word export.
+
+## Collaboration hub
+
+Added a release-readiness simulation, campus project submission and feedback, employer-authored role listings and portfolio applications, discussion threads and moderation, and campus enrollment controls with audited changes.

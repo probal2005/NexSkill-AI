@@ -37,6 +37,11 @@ export const projects = [
     { title: 'Implement and test', criteria: 'Verify keyboard operation and usable layout at narrow widths.' },
     { title: 'Document evidence', criteria: 'Link the implementation and record manual accessibility checks.' },
   ] },
+  { id: 'release-simulation', title: 'Release readiness simulation', career: 'full-stack-developer', brief: 'Simulated team brief. Prepare a reliable release for a small application and document your handoff.', milestones: [
+    { title: 'Triage the release', criteria: 'Identify release risks, assign priority, and write an acceptance checklist.' },
+    { title: 'Run a simulated launch', criteria: 'Record smoke-test results and write a rollback decision with a clear trigger.' },
+    { title: 'Write the handoff', criteria: 'Publish a short release note, incident summary, and follow-up checklist.' },
+  ] },
 ];
 
 export function gradeQuiz(questions: typeof quizzes[number]['questions'], answers: Record<number, number>) {

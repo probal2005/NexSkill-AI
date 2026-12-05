@@ -170,3 +170,75 @@ test('independent exam timing, grading, ownership and review are enforced by the
     await db.close();
   }
 });
+
+test('hub restricts hiring, projects, campus enrollment and moderation by role and tenant', async () => {
+  const db = new PGlite();
+  const applicant='00000000-0000-0000-0000-000000000021';
+  const manager='00000000-0000-0000-0000-000000000022';
+  const outsider='00000000-0000-0000-0000-000000000023';
+  const campus='00000000-0000-0000-0000-000000000031';
+  const otherCampus='00000000-0000-0000-0000-000000000032';
+  const employer='00000000-0000-0000-0000-000000000033';
+  async function user(id) {
+    await db.exec('set role authenticated');
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+  }
+  async function act(operation,data) {
+    return (await db.query('select public.hub_action($1,$2) as id',[operation,data])).rows[0].id;
+  }
+  try {
+    await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
+      create schema auth; grant usage on schema auth to authenticated;
+      create table auth.users(id uuid primary key);
+      create function auth.uid() returns uuid language sql stable as
+        'select nullif(current_setting(''request.jwt.claim.sub'',true),'''')::uuid';`);
+    await db.query('insert into auth.users values ($1),($2),($3)',[applicant,manager,outsider]);
+    const directory=new URL('../supabase/migrations/',import.meta.url);
+    for(const file of (await readdir(directory)).filter(name=>name.endsWith('.sql')).sort()) {
+      await db.exec(await readFile(new URL(file,directory),'utf8'));
+    }
+    await db.query("insert into public.hub_orgs values ($1,'Campus One','campus'),($2,'Campus Two','campus'),($3,'Example Employer','employer')",[campus,otherCampus,employer]);
+    await db.query("insert into public.hub_members values ($1,$4,'manager'),($2,$5,'manager'),($3,$4,'manager')",[campus,otherCampus,employer,manager,outsider]);
+    await db.query('insert into private.hub_moderators values ($1)',[manager]);
+    await db.query("insert into public.shared_profiles(user_id,name) values($1,'Disposable Candidate')",[applicant]);
+    await user(applicant);
+    assert.equal(await act('job',{id:employer,title:'Fake job',body:'An unauthorized attempt.',skill:'javascript'}),null);
+    assert.equal(await act('enroll',{id:campus,person:applicant}),null);
+    await user(manager);
+    assert.equal(await act('enroll',{id:campus,person:applicant}),campus);
+    assert.equal(await act('enroll',{id:otherCampus,person:applicant}),null);
+    const job=await act('job',{id:employer,title:'Demo developer',body:'A disposable role for tests.',skill:'javascript'});
+    assert.ok(job);
+    await user(applicant);
+    assert.equal(await act('apply',{id:job,consent:false}),null);
+    const application=await act('apply',{id:job,consent:true});
+    assert.ok(application);
+    const project=await act('submit-project',{id:campus,project:'reading-log',evidence:'https://example.com/evidence'});
+    assert.ok(project);
+    assert.equal(await act('submit-project',{id:otherCampus,project:'reading-log',evidence:'https://example.com/evidence'}),null);
+    const post=await act('thread',{title:'Review techniques',body:'What should we test before release?'});
+    const reply=await act('reply',{id:post,body:'Start with acceptance checks.'});
+    const report=await act('report',{id:post,body:'Disposable moderation example'});
+    assert.ok(reply&&report);
+    assert.equal(await act('moderate',{id:report,status:'hide'}),null);
+    await user(outsider);
+    assert.equal((await db.query('select id from public.hub_submissions')).rows.length,0);
+    assert.equal((await db.query('select id from public.hub_applications')).rows.length,0);
+    assert.equal(await act('project-review',{id:project,status:'accepted',body:'Not my campus.'}),null);
+    assert.equal(await act('application-review',{id:application,status:'interview'}),null);
+    await user(manager);
+    assert.equal(await act('application-review',{id:application,status:'interview'}),application);
+    assert.equal(await act('project-review',{id:project,status:'revise',body:'Add a test report.'}),project);
+    assert.equal(await act('moderate',{id:report,status:'hide'}),report);
+    await user(applicant);
+    assert.equal((await db.query('select id from public.hub_posts')).rows.length,0);
+    await assert.rejects(db.query('select author from public.hub_posts'),/permission denied/);
+    assert.equal(await act('withdraw',{id:application}),application);
+    await user(manager);
+    assert.equal((await db.query('select id from public.hub_applications')).rows.length,0);
+    await db.exec('reset role');
+    assert.equal((await db.query("select event from private.hub_audit where event='moderate'")).rows.length,1);
+    await db.exec('set role anon');
+    await assert.rejects(db.query('select * from public.hub_jobs'),/permission denied/);
+  } finally {await db.close();}
+});
