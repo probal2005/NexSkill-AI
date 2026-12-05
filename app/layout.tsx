@@ -6,5 +6,5 @@ export const metadata: Metadata = {
   description: 'Build a professional profile, plan multiple careers, and track your technical learning.',
 };
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><a className="skip" href="#content">Skip to main content</a><div id="content">{children}</div></body></html>;
+  return <html lang="en"><body><a className="skip" href="#content">Skip to main content</a>{children}</body></html>;
 }

@@ -21,7 +21,7 @@ export default async function ProfileSettings({ searchParams }: { searchParams: 
     searchParams,
     client.from('shared_profiles').select('share_id,headline,bio,careers,projects,show_credentials').eq('user_id', user.id).maybeSingle(),
   ]);
-  return <><PublicHeader /><main className="public-page narrow">
+  return <><PublicHeader /><main id="content" tabIndex={-1} className="public-page narrow">
     <h1>Profile and portfolio privacy</h1>
     <p className="lede">Your account profile is private by default. Publish a snapshot to share selected fields with anyone who has the link.</p>
     {status && messages.has(status) && <p role="status">{messages.get(status)}</p>}

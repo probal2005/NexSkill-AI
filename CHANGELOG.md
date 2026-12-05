@@ -31,3 +31,7 @@ Added automatic credential issuance for eligible exam passes, a private wallet, 
 ## Collaboration hub
 
 Added a release-readiness simulation, campus project submission and feedback, employer-authored role listings and portfolio applications, discussion threads and moderation, and campus enrollment controls with audited changes.
+
+## Readiness review
+
+Added a database-aware readiness check, scheduled production smoke monitoring, repository history scanning, accessibility and keyboard checks, a disposable PostgreSQL restore drill, and a record of launch blockers.

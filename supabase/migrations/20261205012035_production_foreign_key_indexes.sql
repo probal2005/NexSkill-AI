@@ -1,0 +1,12 @@
+begin;
+create index exam_events_actor on private.exam_events(actor_id);
+create index hub_audit_actor on private.hub_audit(actor);
+create index hub_applications_candidate_recent on public.hub_applications(candidate,created_at desc);
+create index hub_jobs_org_recent on public.hub_jobs(org,created_at desc);
+create index hub_members_person on public.hub_members(person);
+create index hub_posts_author_recent on public.hub_posts(author,created_at desc);
+create index hub_posts_parent_recent on public.hub_posts(parent,created_at desc);
+create index hub_reports_reporter_recent on public.hub_reports(reporter,created_at desc);
+create index hub_submissions_org_recent on public.hub_submissions(org,created_at desc);
+create index hub_submissions_student_recent on public.hub_submissions(student,created_at desc);
+commit;

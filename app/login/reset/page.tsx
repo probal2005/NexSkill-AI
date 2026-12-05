@@ -7,7 +7,7 @@ export default async function Reset({ searchParams }: { searchParams: Promise<{ 
   const { status } = await searchParams;
   const client = await supabase(true);
   const user = client ? (await client.auth.getUser()).data.user : null;
-  return <><PublicHeader /><main className="public-page narrow">
+  return <><PublicHeader /><main id="content" tabIndex={-1} className="public-page narrow">
     <h1>Choose a new password</h1>
     {status === 'invalid' && <p role="alert">Enter matching passwords of 10 to 72 UTF-8 bytes.</p>}
     {status === 'failed' && <p role="alert">The password could not be updated. Try a different password or request a new link.</p>}

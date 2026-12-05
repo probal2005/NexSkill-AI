@@ -31,7 +31,7 @@ export default async function Portfolio({ params }: { params: Promise<{ id: stri
     const project = projectShape.safeParse(item);
     return project.success ? [project.data] : [];
   }).slice(0, 8);
-  return <><PublicHeader /><main className="public-page narrow">
+  return <><PublicHeader /><main id="content" tabIndex={-1} className="public-page narrow">
     <div className="page-heading"><h1>{name}</h1>{headline && <p>{headline}</p>}</div>
     <div className="activity-stack">
       {bio && <section className="card activity-card"><h2>About</h2><p className="profile-bio">{bio}</p></section>}

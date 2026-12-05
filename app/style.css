@@ -166,3 +166,4 @@ tbody tr:last-child > * { border-bottom:0; }
 @media print { .resume-history { display:none; } }
 .hub-form { padding:12px 0 0; margin:0 0 8px; }
 .hub-reply { margin:12px 0 0; border-left:3px solid var(--line); padding:4px 12px; }
+.public-header .brand-ai { color:var(--accent); }

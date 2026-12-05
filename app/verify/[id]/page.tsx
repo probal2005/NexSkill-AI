@@ -16,7 +16,7 @@ export default async function VerifyCredential({ params }: { params: Promise<{ i
   const parsed = credentialSchema.safeParse(data);
   if (!parsed.success) notFound();
   const credential = parsed.data;
-  return <><PublicHeader /><main className="public-page narrow">
+  return <><PublicHeader /><main id="content" tabIndex={-1} className="public-page narrow">
     <div className="page-heading"><h1>{skillLabel(credential.skill)}</h1><p>Issued by NexSkill AI</p></div>
     <section className="card activity-card">
       <h2>Credential status: {credential.status}</h2>

@@ -19,3 +19,5 @@
 | NexAdmin | Collaboration actions have database audit records. Platform-wide administration remains pending. |
 
 Part 6 adds the Collaboration Hub for employer listings and skill-based matches, opt-in applications, project submissions and feedback, discussion moderation, campus enrollment and role-scoped audit records. Production starts with no organizations or roles until an authorized operator provisions them. Team simulation and administration beyond these workflows remain pending.
+
+Part 7 records the [production-readiness review](PRODUCTION_READINESS.md), including release checks, verified recovery procedure, and launch gates.
