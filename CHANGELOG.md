@@ -23,3 +23,7 @@ Added a locally served Monaco editor, three language-specific challenges, privat
 ## Independent exam pilot
 
 Added one timed JavaScript exam with autosaved drafts, locked submissions, hidden deterministic grading cases, advisory integrity events, and an authorized review and appeals queue. Candidate intake remains gated on the reviewed runner and server-side grader configuration.
+
+## Credentials and portfolios
+
+Added automatic credential issuance for eligible exam passes, a private wallet, verification links, downloadable badges and QR-enabled certificates, opt-in portfolios, and private resume revisions with Word export.

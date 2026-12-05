@@ -40,3 +40,7 @@ The application allows 12 practice suites per account per UTC day, up to three j
 Apply the independent exam migration before deploying. Exams remain gated separately from practice. Configure an approved JavaScript Judge0 runtime, then add `SUPABASE_SERVICE_ROLE_KEY` and `NEX_EXAM_TEST_SEED` as sensitive, server-only variables. Use a stable randomly generated seed of at least 32 characters. Keep the seed for this exam version for the life of pending submissions so retries use the same cases. Enable starts only after isolation and sandbox operations are reviewed by setting `NEX_EXAMS_APPROVED=true`.
 
 Assign reviewers through a privileged database operator by inserting the reviewer’s authenticated user UUID in `private.exam_reviewers`. A reviewer can access only pending flagged attempts and appeals through the workflow, cannot review their own attempt or an appeal of their own integrity decision, and cannot edit the technical score. No accounts are promoted by application code.
+
+### Credentials and portfolios
+
+Apply the credential and portfolio migration before deploying. Credential issuance is database-driven and begins when a passing exam result is integrity-cleared with no open appeal. Holders opt in to public verification and portfolio publishing. Authorized exam reviewers can record revocations for other accounts. PDF certificates use a live verification QR code. The public verifier is the source of current status.

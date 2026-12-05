@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { anonymousSupabase } from '../../../lib/supabase';
@@ -14,6 +15,6 @@ export default async function SharedProfile({ params }: { params: Promise<{ id: 
   if (error) throw new Error('The shared profile could not be loaded.');
   if (!data) notFound();
   return <><PublicHeader /><main className="public-page narrow">
-    <h1>{data.name}</h1>{data.headline && <p className="lede">{data.headline}</p>}{data.bio && <p className="profile-bio">{data.bio}</p>}
+    <h1>{data.name}</h1>{data.headline && <p className="lede">{data.headline}</p>}{data.bio && <p className="profile-bio">{data.bio}</p>} <p><Link href={"/portfolio/" + id}>Open public portfolio</Link></p>
   </main></>;
 }

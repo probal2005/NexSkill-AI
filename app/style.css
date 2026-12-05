@@ -159,3 +159,8 @@ tbody tr:last-child > * { border-bottom:0; }
   .public-header { flex-wrap:wrap; }
   .public-header nav { flex-wrap:wrap; }
 }
+.credential-actions { flex-wrap:wrap; }
+.credential-details { display:grid; grid-template-columns:minmax(100px,auto) 1fr; gap:8px 14px; }
+.credential-details dd { margin:0; overflow-wrap:anywhere; }
+.resume-history { margin-top:16px; }
+@media print { .resume-history { display:none; } }

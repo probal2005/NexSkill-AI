@@ -29,7 +29,7 @@ test('mobile navigation, directory, and disabled credential feature', async ({ p
   await page.goto('/dashboard');
   await page.getByRole('button', { name: 'Toggle navigation' }).click();
   await page.getByRole('button', { name: 'Credentials' }).click();
-  await expect(page.getByText('Independent assessments and credential issuance are unavailable in this release.')).toBeVisible();
+  await expect(page.getByText('Credentials are issued after an eligible independent exam pass.')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.goto('/careers');
   await page.getByRole('link', { name: /Full Stack Developer/ }).click();
@@ -186,4 +186,22 @@ test('independent exam submits code and files an appeal through the candidate wo
   await page.getByRole('textbox', { name: 'Appeal reason' }).fill('Please review the final result.');
   await page.getByRole('button', { name: 'File appeal' }).click();
   await expect(page.getByText('Appeal: open.')).toBeVisible();
+});
+
+test('saves a resume revision and downloads a Word document', async ({ page }) => {
+  await page.goto('/dashboard');
+  await page.getByRole('button', { name: 'Professional profile', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Display name' }).fill('Resume Test');
+  await page.getByRole('button', { name: 'Save profile' }).click();
+  await expect(page.getByRole('status')).toContainText('Saved');
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  await page.getByRole('button', { name: 'Save revision' }).click();
+  await expect(page.getByRole('heading', { name: 'Saved revisions' })).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download Word' }).click();
+  expect((await download).suggestedFilename()).toBe('nexskill-resume.docx');
+  await page.reload();
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  await page.getByRole('button', { name: 'Load revision' }).click();
+  await expect(page.getByRole('button', { name: 'Return to current draft' })).toBeVisible();
 });

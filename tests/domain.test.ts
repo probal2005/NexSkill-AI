@@ -93,3 +93,21 @@ test('independent exam uses secret-derived versioned cases and rejects client-pr
   assert.equal(cases[4].expected, '4');
   assert.equal(examAction.safeParse({ action: 'submit', id, code: 'console.log(0);', grade: 100 }).success, false);
 });
+
+test('resume exports only live verification and certificate builds a real landscape PDF', async () => {
+  const { resumeWithCredentials } = await import('../lib/resume-revisions.ts');
+  const { createCertificatePdf } = await import('../lib/certificate-pdf.ts');
+  const { PDFDocument } = await import('pdf-lib');
+  const credential = {
+    id: '00000000-0000-0000-0000-000000000011', skill: 'javascript' as const,
+    version: 'javascript-streak-v1', score: 80, issued_at: '2026-12-05T00:00:00Z',
+    expires_at: '2027-12-05T00:00:00Z', status: 'active' as const, publicly_shared: true,
+  };
+  assert.match(resumeWithCredentials('Resume', [credential]), /Verified skills/);
+  assert.doesNotMatch(resumeWithCredentials('Resume', [{ ...credential, status: 'revoked' }]), /Verified skills/);
+  const bytes = await createCertificatePdf(credential, 'https://example.com/verify/' + credential.id, 'Approved Candidate');
+  assert.equal(Buffer.from(bytes.subarray(0, 4)).toString(), '%PDF');
+  const document = await PDFDocument.load(bytes);
+  assert.equal(document.getPageCount(), 1);
+  assert.deepEqual(document.getPage(0).getSize(), { width: 842, height: 595 });
+});
