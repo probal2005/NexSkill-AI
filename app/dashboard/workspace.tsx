@@ -186,7 +186,7 @@ export default function Workspace({ catalog, account, cloudEnabled, mentorEnable
       <header className="topbar">
         <button className="icon-button mobile-menu" aria-label="Toggle navigation" aria-expanded={mobile} onClick={() => setMobile(!mobile)}><Menu size={21} /></button>
         <div className="breadcrumb">Workspace <ChevronRight size={14} /> <strong>{heading}</strong></div>
-        <div className="top-actions"><button className="search-trigger" aria-label="Search Ctrl K" aria-keyshortcuts="Control+K Meta+K" onClick={() => search.current?.showModal()}><Search size={17} /> <span>Search</span><kbd>Ctrl K</kbd></button><button className="icon-button" aria-label="Toggle color theme" onClick={switchTheme}>{theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}</button><button className="avatar" aria-label="Open professional profile" onClick={() => move('profile')}><UserRound size={17} /></button></div>
+        <div className="top-actions"><button className="search-trigger" aria-label="Search" aria-keyshortcuts="Control+K Meta+K" onClick={() => search.current?.showModal()}><Search size={17} /> <span>Search</span></button><button className="icon-button" aria-label="Toggle color theme" onClick={switchTheme}>{theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}</button><button className="avatar" aria-label="Open professional profile" onClick={() => move('profile')}><UserRound size={17} /></button></div>
       </header>
       <main id="content" tabIndex={-1} className="dashboard">
         {notice && <div className="notice" role="status">{notice}{notice.includes('Sign in') && <Link href="/login">Sign in</Link>}<button className="text-button" aria-label="Dismiss message" onClick={() => setNotice('')}>×</button></div>}
